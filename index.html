@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candidature Renkai RP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef0f7;
+    --surface: #ffffff;
+    --ink: #1d2033;
+    --muted: #5b607a;
+    --line: #d5d9e8;
+    --accent: #4752c4;
+    --accent-ink: #ffffff;
+    --ok: #1f7a4d;
+    --err: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    padding: 32px 16px 48px;
+  }
+  main { max-width: 620px; margin: 0 auto; }
+  h1 {
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .intro { color: var(--muted); margin: 0 0 28px; max-width: 52ch; }
+  form {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    display: grid;
+    gap: 20px;
+  }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: .9rem; }
+  input, textarea, select {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    background: #fafbff;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 12px;
+  }
+  textarea { min-height: 130px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 0;
+    border-radius: 8px;
+    padding: 13px 18px;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+  .status { margin: 0; font-weight: 600; min-height: 1.5em; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    button { transition: background .15s; }
+    button:hover:not(:disabled) { background: #3a44a8; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Candidature Renkai RP</h1>
+  <p class="intro">Remplis le formulaire ci-dessous. Choisis ton village, réponds à chaque question : ta candidature arrive directement à l’équipe sur Discord.</p>
+
+  <form id="form" novalidate>
+    <div id="fields"></div>
+    <div class="trap" aria-hidden="true">
+      <label>Ne pas remplir <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <button type="submit" id="send">Envoyer ma candidature</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </form>
+</main>
+
+<script>
+/* ====== MODIFIE TON FORMULAIRE ICI ======
+   type : "text", "number", "textarea" ou "select" (avec options: [...])
+   required : true/false
+*/
+const FIELDS = [
+  { id: "village",  label: "Village",              type: "select",   required: true,  options: ["Konoha", "Suna"] },
+  { id: "discord",  label: "Pseudo Discord",       type: "text",     required: true,  max: 60 },
+  { id: "pseudo",   label: "Pseudo en jeu",        type: "text",     required: true,  max: 60 },
+  { id: "age",      label: "Âge",                  type: "number",   required: true,  min: 10, max: 99 },
+  { id: "source",   label: "Connu via",            type: "text",     required: true,  max: 100 },
+  { id: "xp",       label: "Expérience RP",        type: "textarea", required: true,  max: 800 },
+  { id: "serveurs", label: "Serveurs précédents",  type: "textarea", required: true,  max: 500 },
+  { id: "motiv",    label: "Pourquoi Renkai RP",   type: "textarea", required: true,  max: 1000 },
+  { id: "perso",    label: "Personnage",           type: "textarea", required: true,  max: 800 },
+  { id: "traits",   label: "Traits de caractère",  type: "textarea", required: true,  max: 800 },
+  { id: "histoire", label: "Histoire",             type: "textarea", required: true,  max: 1000 },
+  { id: "extra",    label: "Chose à rajouter",     type: "textarea", required: false, max: 800 }
+];
+/* ======================================== */
+
+const fieldsBox = document.getElementById("fields");
+fieldsBox.style.display = "grid";
+fieldsBox.style.gap = "20px";
+
+FIELDS.forEach(f => {
+  const wrap = document.createElement("div");
+  const label = document.createElement("label");
+  label.htmlFor = f.id;
+  label.innerHTML = f.label + (f.required ? "" : ' <span class="hint">(facultatif)</span>');
+  wrap.appendChild(label);
+
+  let el;
+  if (f.type === "textarea") {
+    el = document.createElement("textarea");
+  } else if (f.type === "select") {
+    el = document.createElement("select");
+    el.innerHTML = '<option value="">Choisir…</option>' +
+      f.options.map(o => `<option>${o}</option>`).join("");
+  } else {
+    el = document.createElement("input");
+    el.type = f.type;
+    if (f.type === "number") { el.min = f.min; el.max = f.max; el.inputMode = "numeric"; }
+  }
+  el.id = f.id; el.name = f.id;
+  if (f.max && f.type !== "number") el.maxLength = f.max;
+  wrap.appendChild(el);
+
+  if (f.hint) {
+    const h = document.createElement("div");
+    h.className = "hint"; h.textContent = f.hint;
+    wrap.appendChild(h);
+  }
+  fieldsBox.appendChild(wrap);
+});
+
+const form = document.getElementById("form");
+const statusEl = document.getElementById("status");
+const sendBtn = document.getElementById("send");
+
+function setStatus(msg, kind) {
+  statusEl.textContent = msg;
+  statusEl.className = "status " + (kind || "");
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  setStatus("");
+
+  const data = [];
+  for (const f of FIELDS) {
+    const v = document.getElementById(f.id).value.trim();
+    if (f.required && !v) {
+      setStatus("Complète le champ « " + f.label + " ».", "err");
+      document.getElementById(f.id).focus();
+      return;
+    }
+    if (v) data.push({ name: f.label, value: v });
+  }
+
+  sendBtn.disabled = true;
+  setStatus("Envoi en cours…");
+
+  try {
+    const res = await fetch("/api/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "Nouvelle candidature — " + document.getElementById("village").value,
+        fields: data,
+        website: form.website.value
+      })
+    });
+    if (!res.ok) throw new Error();
+    form.reset();
+    setStatus("Candidature envoyée. L’équipe te répondra sur Discord.", "ok");
+  } catch {
+    setStatus("L’envoi a échoué. Réessaie dans un instant.", "err");
+  } finally {
+    sendBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
