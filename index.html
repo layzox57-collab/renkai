@@ -6,177 +6,368 @@
 <title>Candidature Renkai RP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #eef0f7;
-    --surface: #ffffff;
-    --ink: #1d2033;
-    --muted: #5b607a;
-    --line: #d5d9e8;
-    --accent: #4752c4;
-    --accent-ink: #ffffff;
-    --ok: #1f7a4d;
+    --bg: #2b3252;
+    --accent: #4b5bb5;
+    --accent-hover: #3d4ca0;
+    --ink: #1f2330;
+    --muted: #5d6272;
+    --paper: #f4f3ee;
+    --line: #d6d8d0;
     --err: #b3261e;
+    --serif: "Shippori Mincho B1", "Hiragino Mincho ProN", Georgia, serif;
+    --sans: "Zen Kaku Gothic New", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
+  body[data-village="konoha"] { --bg: #1f4a36; --accent: #247247; --accent-hover: #1c5c39; }
+  body[data-village="suna"]   { --bg: #85562a; --accent: #a8591d; --accent-hover: #8c4915; }
+
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
     min-height: 100vh;
-    background: var(--bg);
+    overflow-x: hidden;
+    background-color: var(--bg);
     color: var(--ink);
-    font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
-    line-height: 1.5;
-    padding: 32px 16px 48px;
+    font-family: var(--sans);
+    line-height: 1.55;
+    padding: 40px 16px 64px;
+    transition: background-color .5s ease;
   }
-  main { max-width: 620px; margin: 0 auto; }
-  h1 {
-    font-size: clamp(2rem, 7vw, 3rem);
-    line-height: 1.05;
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.38) 100%);
+    pointer-events: none;
+  }
+  .mark {
+    position: fixed;
+    top: -3vw; right: -2vw;
+    font-family: var(--serif);
     font-weight: 800;
-    letter-spacing: -0.02em;
-    margin: 0 0 12px;
+    font-size: clamp(15rem, 62vw, 34rem);
+    line-height: 1;
+    color: #fff;
+    opacity: .07;
+    pointer-events: none;
+    user-select: none;
   }
-  .intro { color: var(--muted); margin: 0 0 28px; max-width: 52ch; }
-  form {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 24px;
-    display: grid;
-    gap: 20px;
+  main { position: relative; max-width: 680px; margin: 0 auto; }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 10vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    color: #fff;
+    margin: 0 0 14px;
   }
-  label { display: block; font-weight: 600; margin-bottom: 6px; }
-  .hint { font-weight: 400; color: var(--muted); font-size: .9rem; }
-  input, textarea, select {
+  .intro { color: rgba(255,255,255,.85); margin: 0 0 30px; max-width: 46ch; font-size: 1.05rem; }
+
+  .card {
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 26px 22px 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.28);
+  }
+  form.card { display: grid; gap: 30px; }
+
+  h2, legend {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    margin: 0 0 16px;
+    padding: 0;
+  }
+  .sec h2 { padding-bottom: 8px; border-bottom: 1.5px solid var(--accent); transition: border-color .5s; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+  /* Choix du village */
+  .villages { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .vcard { position: relative; display: block; cursor: pointer; }
+  .vcard input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .vbody {
+    display: grid; gap: 2px;
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 14px 12px;
+    transition: border-color .2s, background-color .2s;
+  }
+  .vcard[data-v="konoha"] { --c: #247247; }
+  .vcard[data-v="suna"]   { --c: #a8591d; }
+  .kanji { font-family: var(--serif); font-weight: 800; font-size: 2.3rem; line-height: 1.1; color: var(--muted); transition: color .2s; }
+  .vname { font-weight: 700; font-size: 1.05rem; }
+  .vdesc { color: var(--muted); font-size: .86rem; }
+  .vcard input:checked + .vbody { border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, #fff); }
+  .vcard input:checked + .vbody .kanji { color: var(--c); }
+  .vcard input:focus-visible + .vbody { outline: 3px solid var(--c); outline-offset: 2px; }
+
+  /* Champs */
+  .fields { display: grid; gap: 20px; }
+  label { display: block; font-weight: 700; font-size: .96rem; margin-bottom: 6px; }
+  .opt { font-weight: 400; color: var(--muted); }
+  input[type="text"], input[type="number"], textarea {
     width: 100%;
-    font: inherit;
-    color: inherit;
-    background: #fafbff;
+    font: inherit; font-size: 1rem;
+    color: var(--ink);
+    background: #fff;
     border: 1.5px solid var(--line);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 11px 12px;
+    transition: border-color .2s;
   }
-  textarea { min-height: 130px; resize: vertical; }
-  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
-  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  [aria-invalid="true"] { border-color: var(--err) !important; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; min-height: 1.3em; margin-top: 4px; font-size: .84rem; }
+  .msg { color: var(--err); font-weight: 500; }
+  .count { color: var(--muted); margin-left: auto; }
+  .verr { color: var(--err); font-weight: 500; font-size: .9rem; margin-top: 8px; min-height: 1.3em; }
+
   button {
-    font: inherit;
-    font-weight: 600;
+    font: inherit; font-weight: 700; font-size: 1.05rem;
+    width: 100%;
     background: var(--accent);
-    color: var(--accent-ink);
+    color: #fff;
     border: 0;
     border-radius: 8px;
-    padding: 13px 18px;
+    padding: 15px 18px;
     cursor: pointer;
+    transition: background-color .3s;
   }
-  button:disabled { opacity: .6; cursor: wait; }
-  .status { margin: 0; font-weight: 600; min-height: 1.5em; }
-  .status.ok { color: var(--ok); }
+  button:hover:not(:disabled) { background: var(--accent-hover); }
+  button:disabled { opacity: .65; cursor: wait; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .status { margin: 12px 0 0; font-weight: 700; min-height: 1.5em; }
   .status.err { color: var(--err); }
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  @media (prefers-reduced-motion: no-preference) {
-    button { transition: background .15s; }
-    button:hover:not(:disabled) { background: #3a44a8; }
+
+  /* Confirmation */
+  .done { text-align: center; padding: 44px 24px 48px; }
+  .done .kanji { font-size: 5rem; color: var(--accent); display: block; margin-bottom: 8px; }
+  .done h2 { font-size: 1.7rem; margin-bottom: 10px; }
+  .done p { margin: 0 auto; max-width: 38ch; color: var(--muted); }
+
+  @media (max-width: 420px) {
+    .card { padding: 22px 16px 24px; }
+    .vbody { padding: 12px 10px 10px; }
+    .kanji { font-size: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
   }
 </style>
 </head>
 <body>
-<main>
-  <h1>Candidature Renkai RP</h1>
-  <p class="intro">Remplis le formulaire ci-dessous. Choisis ton village, réponds à chaque question : ta candidature arrive directement à l’équipe sur Discord.</p>
+<div class="mark" id="mark" aria-hidden="true">忍</div>
 
-  <form id="form" novalidate>
-    <div id="fields"></div>
+<main>
+  <h1>Candidature<br>Renkai RP</h1>
+  <p class="intro">Choisis ton village, puis réponds à chaque question. Ta candidature arrive directement à l’équipe sur Discord.</p>
+
+  <form id="form" class="card" novalidate>
+    <fieldset>
+      <legend>Ton village</legend>
+      <div class="villages">
+        <label class="vcard" data-v="konoha">
+          <input type="radio" name="village" value="konoha">
+          <span class="vbody">
+            <span class="kanji" aria-hidden="true">木ノ葉</span>
+            <span class="vname">Konoha</span>
+            <span class="vdesc">Village caché de la Feuille</span>
+          </span>
+        </label>
+        <label class="vcard" data-v="suna">
+          <input type="radio" name="village" value="suna">
+          <span class="vbody">
+            <span class="kanji" aria-hidden="true">砂</span>
+            <span class="vname">Suna</span>
+            <span class="vdesc">Village caché du Sable</span>
+          </span>
+        </label>
+      </div>
+      <div class="verr" id="village-err" role="alert"></div>
+    </fieldset>
+
+    <div id="sections" style="display:grid;gap:30px"></div>
+
     <div class="trap" aria-hidden="true">
       <label>Ne pas remplir <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
     </div>
-    <button type="submit" id="send">Envoyer ma candidature</button>
-    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <div>
+      <button type="submit" id="send">Envoyer ma candidature</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
   </form>
+
+  <section id="done" class="card done" hidden>
+    <span class="kanji" id="done-kanji" aria-hidden="true"></span>
+    <h2>Candidature envoyée</h2>
+    <p>Ta candidature pour <strong id="done-village"></strong> est bien arrivée. L’équipe te répondra sur Discord.</p>
+  </section>
 </main>
 
 <script>
 /* ====== MODIFIE TON FORMULAIRE ICI ======
-   type : "text", "number", "textarea" ou "select" (avec options: [...])
-   required : true/false
+   type : "text", "number" ou "textarea"
+   required : true / false
+   max : nombre maximum de caractères
 */
-const FIELDS = [
-  { id: "village",  label: "Village",              type: "select",   required: true,  options: ["Konoha", "Suna"] },
-  { id: "discord",  label: "Pseudo Discord",       type: "text",     required: true,  max: 60 },
-  { id: "pseudo",   label: "Pseudo en jeu",        type: "text",     required: true,  max: 60 },
-  { id: "age",      label: "Âge",                  type: "number",   required: true,  min: 10, max: 99 },
-  { id: "source",   label: "Connu via",            type: "text",     required: true,  max: 100 },
-  { id: "xp",       label: "Expérience RP",        type: "textarea", required: true,  max: 800 },
-  { id: "serveurs", label: "Serveurs précédents",  type: "textarea", required: true,  max: 500 },
-  { id: "motiv",    label: "Pourquoi Renkai RP",   type: "textarea", required: true,  max: 1000 },
-  { id: "perso",    label: "Personnage",           type: "textarea", required: true,  max: 800 },
-  { id: "traits",   label: "Traits de caractère",  type: "textarea", required: true,  max: 800 },
-  { id: "histoire", label: "Histoire",             type: "textarea", required: true,  max: 1000 },
-  { id: "extra",    label: "Chose à rajouter",     type: "textarea", required: false, max: 800 }
+const SECTIONS = [
+  { title: "Toi", fields: [
+    { id: "discord",  label: "Pseudo Discord",      type: "text",     required: true,  max: 60 },
+    { id: "pseudo",   label: "Pseudo en jeu",       type: "text",     required: true,  max: 60 },
+    { id: "age",      label: "Âge",                 type: "number",   required: true,  min: 10, max: 99 },
+    { id: "source",   label: "Connu via",           type: "text",     required: true,  max: 100, placeholder: "Un ami, YouTube, Discord…" }
+  ]},
+  { title: "Ton parcours", fields: [
+    { id: "xp",       label: "Expérience RP",       type: "textarea", required: true,  max: 1500 },
+    { id: "serveurs", label: "Serveurs précédents", type: "textarea", required: true,  max: 800, rows: 3 },
+    { id: "motiv",    label: "Pourquoi Renkai RP",  type: "textarea", required: true,  max: 1500 }
+  ]},
+  { title: "Ton personnage", fields: [
+    { id: "perso",    label: "Personnage",          type: "textarea", required: true,  max: 1000, placeholder: "Nom, âge, apparence…" },
+    { id: "traits",   label: "Traits de caractère", type: "textarea", required: true,  max: 1000 },
+    { id: "histoire", label: "Histoire",            type: "textarea", required: true,  max: 2500, rows: 7 },
+    { id: "extra",    label: "Chose à rajouter",    type: "textarea", required: false, max: 1500 }
+  ]}
 ];
 /* ======================================== */
 
-const fieldsBox = document.getElementById("fields");
-fieldsBox.style.display = "grid";
-fieldsBox.style.gap = "20px";
+const MARKS = { konoha: "葉", suna: "砂" };
+const NAMES = { konoha: "Konoha", suna: "Suna" };
+const ALL = SECTIONS.flatMap(s => s.fields);
 
-FIELDS.forEach(f => {
+const form = document.getElementById("form");
+const statusEl = document.getElementById("status");
+const sendBtn = document.getElementById("send");
+const mark = document.getElementById("mark");
+const villageErr = document.getElementById("village-err");
+
+/* Le décor change avec le village choisi */
+document.querySelectorAll('input[name="village"]').forEach(r => {
+  r.addEventListener("change", () => {
+    document.body.dataset.village = r.value;
+    mark.textContent = MARKS[r.value];
+    villageErr.textContent = "";
+  });
+});
+
+function showErr(id, text) {
+  document.getElementById(id).setAttribute("aria-invalid", "true");
+  document.getElementById(id + "-err").textContent = text;
+}
+function clearErr(id) {
+  document.getElementById(id).removeAttribute("aria-invalid");
+  document.getElementById(id + "-err").textContent = "";
+}
+function setStatus(msg, kind) {
+  statusEl.textContent = msg;
+  statusEl.className = "status " + (kind || "");
+}
+
+function makeField(f) {
   const wrap = document.createElement("div");
   const label = document.createElement("label");
   label.htmlFor = f.id;
-  label.innerHTML = f.label + (f.required ? "" : ' <span class="hint">(facultatif)</span>');
+  label.textContent = f.label;
+  if (!f.required) {
+    const o = document.createElement("span");
+    o.className = "opt"; o.textContent = " (facultatif)";
+    label.appendChild(o);
+  }
   wrap.appendChild(label);
 
   let el;
   if (f.type === "textarea") {
     el = document.createElement("textarea");
-  } else if (f.type === "select") {
-    el = document.createElement("select");
-    el.innerHTML = '<option value="">Choisir…</option>' +
-      f.options.map(o => `<option>${o}</option>`).join("");
+    el.rows = f.rows || 4;
   } else {
     el = document.createElement("input");
     el.type = f.type;
     if (f.type === "number") { el.min = f.min; el.max = f.max; el.inputMode = "numeric"; }
   }
   el.id = f.id; el.name = f.id;
+  if (f.placeholder) el.placeholder = f.placeholder;
   if (f.max && f.type !== "number") el.maxLength = f.max;
   wrap.appendChild(el);
 
-  if (f.hint) {
-    const h = document.createElement("div");
-    h.className = "hint"; h.textContent = f.hint;
-    wrap.appendChild(h);
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  const msg = document.createElement("span");
+  msg.className = "msg"; msg.id = f.id + "-err";
+  meta.appendChild(msg);
+  if (f.type === "textarea") {
+    const count = document.createElement("span");
+    count.className = "count";
+    count.textContent = "0 / " + f.max;
+    el.addEventListener("input", () => { count.textContent = el.value.length + " / " + f.max; });
+    meta.appendChild(count);
   }
-  fieldsBox.appendChild(wrap);
-});
+  wrap.appendChild(meta);
 
-const form = document.getElementById("form");
-const statusEl = document.getElementById("status");
-const sendBtn = document.getElementById("send");
-
-function setStatus(msg, kind) {
-  statusEl.textContent = msg;
-  statusEl.className = "status " + (kind || "");
+  el.addEventListener("input", () => clearErr(f.id));
+  return wrap;
 }
+
+const box = document.getElementById("sections");
+SECTIONS.forEach(sec => {
+  const s = document.createElement("section");
+  s.className = "sec";
+  const h = document.createElement("h2");
+  h.textContent = sec.title;
+  s.appendChild(h);
+  const grid = document.createElement("div");
+  grid.className = "fields";
+  sec.fields.forEach(f => grid.appendChild(makeField(f)));
+  s.appendChild(grid);
+  box.appendChild(s);
+});
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   setStatus("");
 
+  const village = form.querySelector('input[name="village"]:checked');
+  let firstBad = null;
+  if (!village) {
+    villageErr.textContent = "Choisis ton village.";
+    firstBad = form.querySelector('input[name="village"]');
+  }
+
   const data = [];
-  for (const f of FIELDS) {
-    const v = document.getElementById(f.id).value.trim();
+  if (village) data.push({ name: "Village", value: NAMES[village.value] });
+
+  ALL.forEach(f => {
+    const el = document.getElementById(f.id);
+    const v = el.value.trim();
     if (f.required && !v) {
-      setStatus("Complète le champ « " + f.label + " ».", "err");
-      document.getElementById(f.id).focus();
+      showErr(f.id, "Ce champ est obligatoire.");
+      firstBad = firstBad || el;
       return;
     }
+    if (f.type === "number" && v) {
+      const n = Number(v);
+      if (!(n >= f.min && n <= f.max)) {
+        showErr(f.id, "Indique un âge entre " + f.min + " et " + f.max + ".");
+        firstBad = firstBad || el;
+        return;
+      }
+    }
     if (v) data.push({ name: f.label, value: v });
+  });
+
+  if (firstBad) {
+    firstBad.focus();
+    setStatus("Il manque des informations plus haut.", "err");
+    return;
   }
 
   sendBtn.disabled = true;
@@ -187,14 +378,18 @@ form.addEventListener("submit", async (e) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        title: "Nouvelle candidature — " + document.getElementById("village").value,
+        title: "Nouvelle candidature — " + NAMES[village.value],
         fields: data,
         website: form.website.value
       })
     });
     if (!res.ok) throw new Error();
-    form.reset();
-    setStatus("Candidature envoyée. L’équipe te répondra sur Discord.", "ok");
+
+    document.getElementById("done-kanji").textContent = MARKS[village.value];
+    document.getElementById("done-village").textContent = NAMES[village.value];
+    form.hidden = true;
+    document.getElementById("done").hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
   } catch {
     setStatus("L’envoi a échoué. Réessaie dans un instant.", "err");
   } finally {
