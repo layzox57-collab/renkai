@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #2b3252;
+    --bg: #1f4fa3;
     --accent: #4b5bb5;
     --accent-hover: #3d4ca0;
     --ink: #1f2330;
@@ -20,8 +20,8 @@
     --serif: "Shippori Mincho B1", "Hiragino Mincho ProN", Georgia, serif;
     --sans: "Zen Kaku Gothic New", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
-  body[data-village="konoha"] { --bg: #1f4a36; --accent: #247247; --accent-hover: #1c5c39; }
-  body[data-village="suna"]   { --bg: #85562a; --accent: #a8591d; --accent-hover: #8c4915; }
+  body[data-village="konoha"] { --accent: #247247; --accent-hover: #1c5c39; }
+  body[data-village="suna"]   { --accent: #a8591d; --accent-hover: #8c4915; }
 
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -87,26 +87,34 @@
   .sec h2 { padding-bottom: 8px; border-bottom: 1.5px solid var(--accent); transition: border-color .5s; }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
-  /* Choix du village */
-  .villages { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .vcard { position: relative; display: block; cursor: pointer; }
-  .vcard input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-  .vbody {
-    display: grid; gap: 2px;
-    background: #fff;
-    border: 2px solid var(--line);
-    border-radius: 10px;
-    padding: 14px 14px 12px;
-    transition: border-color .2s, background-color .2s;
+  /* Page d'accueil : choix du village */
+  body[data-step="choose"] { padding: 0; background: #0f141c; }
+  body[data-step="choose"]::before, body[data-step="choose"] .mark { display: none; }
+  #choose { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+  .top { padding: 22px 20px 18px; text-align: center; background: #0f141c; color: #fff; }
+  .top h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin: 0; }
+  .top p { margin: 4px 0 0; color: rgba(255,255,255,.75); }
+  .panels { flex: 1; display: grid; grid-template-rows: 1fr 1fr; }
+  @media (min-width: 760px) { .panels { grid-template-columns: 1fr 1fr; grid-template-rows: none; } }
+  .vpanel {
+    position: relative; overflow: hidden; width: auto; min-height: 38vh;
+    border: 0; border-radius: 0; padding: 0; text-align: left;
+    color: #fff; background: #222; font: inherit;
   }
-  .vcard[data-v="konoha"] { --c: #247247; }
-  .vcard[data-v="suna"]   { --c: #a8591d; }
-  .kanji { font-family: var(--serif); font-weight: 800; font-size: 2.3rem; line-height: 1.1; color: var(--muted); transition: color .2s; }
-  .vname { font-weight: 700; font-size: 1.05rem; }
-  .vdesc { color: var(--muted); font-size: .86rem; }
-  .vcard input:checked + .vbody { border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, #fff); }
-  .vcard input:checked + .vbody .kanji { color: var(--c); }
-  .vcard input:focus-visible + .vbody { outline: 3px solid var(--c); outline-offset: 2px; }
+  .vpanel:hover:not(:disabled) { background: #222; }
+  .vpanel svg, .vpanel .photo { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .6s ease; }
+  .vpanel .photo { background-size: cover; background-position: center; z-index: 1; }
+  .vpanel::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.72) 100%); }
+  .vpanel:hover svg, .vpanel:hover .photo { transform: scale(1.05); }
+  .vtext { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 22px; display: grid; gap: 2px; justify-items: start; }
+  .vpanel .kanji { color: #fff; font-size: clamp(2.4rem, 9vw, 3.6rem); }
+  .vname { font-family: var(--serif); font-weight: 800; font-size: clamp(1.8rem, 6vw, 2.4rem); line-height: 1.1; }
+  .vdesc { color: rgba(255,255,255,.88); font-size: .95rem; }
+  .go { margin-top: 12px; background: #fff; color: var(--ink); font-weight: 700; border-radius: 999px; padding: 9px 18px; font-size: .95rem; }
+  .vpanel:focus-visible { outline: 4px solid #fff; outline-offset: -8px; }
+  .back { width: auto; background: rgba(255,255,255,.15); padding: 9px 16px; font-size: .95rem; font-weight: 500; border-radius: 999px; margin-bottom: 22px; }
+  .back:hover:not(:disabled) { background: rgba(255,255,255,.26); }
+  .back:focus-visible { outline-color: #fff; }
 
   /* Champs */
   .fields { display: grid; gap: 20px; }
@@ -164,37 +172,32 @@
   }
 </style>
 </head>
-<body>
+<body data-step="choose">
 <div class="mark" id="mark" aria-hidden="true">忍</div>
 
-<main>
+<section id="choose">
+  <header class="top">
+    <h1>Candidature Renkai RP</h1>
+    <p>Choisis ton village pour commencer.</p>
+  </header>
+  <div class="panels">
+    <button type="button" class="vpanel" data-v="konoha" aria-label="Postuler à Konoha, village caché de la Feuille">
+      <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7dfc4"/><stop offset=".65" stop-color="#e9f3d2"/></linearGradient></defs><rect width="300" height="400" fill="url(#kg)"/><circle cx="225" cy="80" r="38" fill="#fff8d6" opacity=".9"/><path d="M0 230 60 150 110 210 170 120 240 220 300 160V400H0Z" fill="#7fb08a"/><path d="M0 270 70 200 130 260 200 190 300 270V400H0Z" fill="#4f8f64"/><g fill="#e8dcc0"><rect x="40" y="290" width="46" height="34"/><rect x="104" y="280" width="56" height="44"/><rect x="180" y="292" width="44" height="32"/></g><g fill="#b9452f"><path d="M34 292 63 270 92 292Z"/><path d="M98 282 132 256 166 282Z"/><path d="M174 294 202 274 230 294Z"/></g><path d="M0 330Q80 300 160 335T300 320V400H0Z" fill="#2f6f47"/><g fill="#1f5a39"><circle cx="30" cy="335" r="34"/><circle cx="270" cy="340" r="40"/><circle cx="150" cy="362" r="32"/></g><g fill="#e6f2a8" opacity=".9"><ellipse cx="80" cy="120" rx="7" ry="3.5" transform="rotate(30 80 120)"/><ellipse cx="150" cy="170" rx="7" ry="3.5" transform="rotate(-25 150 170)"/><ellipse cx="240" cy="140" rx="7" ry="3.5" transform="rotate(40 240 140)"/><ellipse cx="50" cy="210" rx="6" ry="3" transform="rotate(-35 50 210)"/></g></svg>
+      <span class="vtext"><span class="kanji" aria-hidden="true">木ノ葉</span><span class="vname">Konoha</span><span class="vdesc">Village caché de la Feuille</span><span class="go">Postuler à Konoha</span></span>
+    </button>
+    <button type="button" class="vpanel" data-v="suna" aria-label="Postuler à Suna, village caché du Sable">
+      <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a65a"/><stop offset=".7" stop-color="#fde7b0"/></linearGradient></defs><rect width="300" height="400" fill="url(#sg)"/><circle cx="85" cy="95" r="46" fill="#fff2c4"/><path d="M150 280 170 170 230 150 300 190V280Z" fill="#b97a3e"/><g fill="#d29a5a"><rect x="176" y="205" width="46" height="75"/><rect x="222" y="178" width="38" height="102"/><path d="M222 178a19 19 0 0 1 38 0Z"/><rect x="262" y="215" width="38" height="65"/></g><path d="M0 300Q90 250 200 295T300 280V400H0Z" fill="#e2a557"/><path d="M0 340Q110 300 220 345T300 330V400H0Z" fill="#cf8f43"/><path d="M0 380Q100 355 300 385V400H0Z" fill="#b77634"/><g fill="none" stroke="#fff3cf" stroke-width="1.5" opacity=".55"><path d="M20 250q40-8 80 0"/><path d="M120 225q50-10 90 0"/><path d="M30 330q60-10 110 0"/></g></svg>
+      <span class="vtext"><span class="kanji" aria-hidden="true">砂</span><span class="vname">Suna</span><span class="vdesc">Village caché du Sable</span><span class="go">Postuler à Suna</span></span>
+    </button>
+  </div>
+</section>
+
+<main id="apply" hidden>
+  <button type="button" class="back" id="back">Changer de village</button>
   <h1>Candidature<br>Renkai RP</h1>
-  <p class="intro">Choisis ton village, puis réponds à chaque question. Ta candidature arrive directement à l’équipe sur Discord.</p>
+  <p class="intro">Village choisi : <strong id="chosen"></strong>. Réponds à chaque question : ta candidature arrive directement à l’équipe sur Discord.</p>
 
   <form id="form" class="card" novalidate>
-    <fieldset>
-      <legend>Ton village</legend>
-      <div class="villages">
-        <label class="vcard" data-v="konoha">
-          <input type="radio" name="village" value="konoha">
-          <span class="vbody">
-            <span class="kanji" aria-hidden="true">木ノ葉</span>
-            <span class="vname">Konoha</span>
-            <span class="vdesc">Village caché de la Feuille</span>
-          </span>
-        </label>
-        <label class="vcard" data-v="suna">
-          <input type="radio" name="village" value="suna">
-          <span class="vbody">
-            <span class="kanji" aria-hidden="true">砂</span>
-            <span class="vname">Suna</span>
-            <span class="vdesc">Village caché du Sable</span>
-          </span>
-        </label>
-      </div>
-      <div class="verr" id="village-err" role="alert"></div>
-    </fieldset>
-
     <div id="sections" style="display:grid;gap:30px"></div>
 
     <div class="trap" aria-hidden="true">
@@ -249,16 +252,39 @@ const form = document.getElementById("form");
 const statusEl = document.getElementById("status");
 const sendBtn = document.getElementById("send");
 const mark = document.getElementById("mark");
-const villageErr = document.getElementById("village-err");
 
-/* Le décor change avec le village choisi */
-document.querySelectorAll('input[name="village"]').forEach(r => {
-  r.addEventListener("change", () => {
-    document.body.dataset.village = r.value;
-    mark.textContent = MARKS[r.value];
-    villageErr.textContent = "";
+/* Images : pour utiliser les tiennes, mets-les dans un dossier "images"
+   et écris leur chemin ici, par exemple "images/konoha.jpg" */
+const IMAGES = { konoha: "", suna: "" };
+
+let village = null;
+const chooseEl = document.getElementById("choose");
+const applyEl = document.getElementById("apply");
+
+function go(step) {
+  chooseEl.hidden = step !== "choose";
+  applyEl.hidden = step !== "apply";
+  document.body.dataset.step = step;
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll(".vpanel").forEach(p => {
+  const src = IMAGES[p.dataset.v];
+  if (src) {
+    const d = document.createElement("div");
+    d.className = "photo";
+    d.style.backgroundImage = 'url("' + src + '")';
+    p.prepend(d);
+  }
+  p.addEventListener("click", () => {
+    village = p.dataset.v;
+    document.body.dataset.village = village;
+    mark.textContent = MARKS[village];
+    document.getElementById("chosen").textContent = NAMES[village];
+    go("apply");
   });
 });
+document.getElementById("back").addEventListener("click", () => go("choose"));
 
 function showErr(id, text) {
   document.getElementById(id).setAttribute("aria-invalid", "true");
@@ -335,15 +361,11 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   setStatus("");
 
-  const village = form.querySelector('input[name="village"]:checked');
   let firstBad = null;
-  if (!village) {
-    villageErr.textContent = "Choisis ton village.";
-    firstBad = form.querySelector('input[name="village"]');
-  }
+  if (!village) { go("choose"); return; }
 
   const data = [];
-  if (village) data.push({ name: "Village", value: NAMES[village.value] });
+  if (village) data.push({ name: "Village", value: NAMES[village] });
 
   ALL.forEach(f => {
     const el = document.getElementById(f.id);
@@ -378,16 +400,17 @@ form.addEventListener("submit", async (e) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        title: "Nouvelle candidature — " + NAMES[village.value],
+        title: "Nouvelle candidature — " + NAMES[village],
         fields: data,
         website: form.website.value
       })
     });
     if (!res.ok) throw new Error();
 
-    document.getElementById("done-kanji").textContent = MARKS[village.value];
-    document.getElementById("done-village").textContent = NAMES[village.value];
+    document.getElementById("done-kanji").textContent = MARKS[village];
+    document.getElementById("done-village").textContent = NAMES[village];
     form.hidden = true;
+    document.getElementById("back").hidden = true;
     document.getElementById("done").hidden = false;
     window.scrollTo({ top: 0, behavior: "smooth" });
   } catch {
